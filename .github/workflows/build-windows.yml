@@ -12,7 +12,7 @@ steps:
 - name: Checkout MuseJuice
 uses: actions/checkout@v4
 
-  - name: Checkout JUCE framework
+- name: Checkout JUCE framework
     uses: actions/checkout@v4
     with:
       repository: juce-framework/JUCE
