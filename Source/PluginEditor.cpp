@@ -67,10 +67,37 @@ void MuseJuiceAudioProcessorEditor::resized()
 
 void MuseJuiceAudioProcessorEditor::chooseExport(int section)
 {
-    const juce::String names[] = { "MuseJuice_MAIN.mid", "MuseJuice_VERSE.mid", "MuseJuice_INTRO.mid" };
-    juce::FileChooser chooser("Export MIDI", juce::File::getSpecialLocation(juce::File::userMusicDirectory).getChildFile(names[section]), "*.mid");
-    if (chooser.browseForFileToSave(true)) processor.exportSection(section, chooser.getResult());
-    statusLabel.setText(processor.getStatus(), juce::dontSendNotification);
+    const juce::String names[] = {
+        "MuseJuice_main.mid",
+        "MuseJuice_verse.mid",
+        "MuseJuice_intro.mid"
+    };
+
+    auto chooser = std::make_shared<juce::FileChooser>(
+        "Export MIDI",
+        juce::File::getSpecialLocation(
+            juce::File::userMusicDirectory
+        ).getChildFile(names[section]),
+        "*.mid"
+    );
+
+    chooser->launchAsync(
+        juce::FileBrowserComponent::saveMode |
+        juce::FileBrowserComponent::canSelectFiles,
+        [this, chooser, section](const juce::FileChooser& fc)
+        {
+            const auto result = fc.getResult();
+
+            if (result != juce::File{})
+            {
+                processor.exportSelection(section, result);
+                statusLabel.setText(
+                    processor.getStatus(),
+                    juce::dontSendNotification
+                );
+            }
+        }
+    );
 }
 
 void MuseJuiceAudioProcessorEditor::chooseExportAll()
